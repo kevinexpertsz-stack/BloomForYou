@@ -213,9 +213,9 @@ const FinalBouquet = ({ bouquetArrangement, scenery, message, recipient, signoff
 
                     <div style={{
                         width: '100%',
-                        maxWidth: '430px',
+                        maxWidth: 'min(430px, 52vh)',
                         aspectRatio: '4 / 5',
-                        maxHeight: '65vh',
+                        flexShrink: 0,
                         overflow: 'hidden',
                         position: 'relative',
                         boxShadow: 'var(--shadow-lg)',
@@ -245,9 +245,8 @@ const FinalBouquet = ({ bouquetArrangement, scenery, message, recipient, signoff
                                 bottom: '0',
                                 left: '0',
                                 width: '100%',
-                                height: '100%',
-                                objectFit: 'contain',
-                                objectPosition: 'bottom center',
+                                height: 'auto',
+                                display: 'block',
                                 zIndex: 0,
                                 pointerEvents: 'none',
                                 userSelect: 'none',

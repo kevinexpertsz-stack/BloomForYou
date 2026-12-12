@@ -194,14 +194,14 @@ const BouquetCustomizer = ({ selectedBlooms, bouquetArrangement, setBouquetArran
                     </button>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'center', flex: 1, marginBottom: '0.4rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-start', flex: 1, marginBottom: '0.4rem' }}>
                     <div
                         ref={containerRef}
                         style={{
                             width: '100%',
-                            maxWidth: '430px',
+                            maxWidth: 'min(430px, 52vh)',
                             aspectRatio: '4 / 5',
-                            maxHeight: '65vh',
+                            flexShrink: 0,
                             overflow: 'hidden',
                             position: 'relative',
                             touchAction: 'none',
@@ -226,17 +226,18 @@ const BouquetCustomizer = ({ selectedBlooms, bouquetArrangement, setBouquetArran
                         <img
                             src="/background/Bouquet.png"
                             alt="Bouquet Wrapper"
+                            draggable={false}
                             style={{
                                 position: 'absolute',
                                 bottom: '0',
                                 left: '0',
                                 width: '100%',
-                                height: '100%',
-                                objectFit: 'contain',
-                                objectPosition: 'bottom center',
+                                height: 'auto',
+                                display: 'block',
                                 zIndex: 0,
                                 pointerEvents: 'none',
-                                userSelect: 'none'
+                                userSelect: 'none',
+                                WebkitUserSelect: 'none'
                             }}
                         />
 
