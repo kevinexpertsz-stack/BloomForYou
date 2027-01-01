@@ -220,6 +220,8 @@ const FinalBouquet = ({ bouquetArrangement, scenery, message, recipient, signoff
 
     const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
+    const uniqueFlowerIds = [...new Set(displayArrangement.map(b => b.flowerId))];
+
     return (
         <div className="page-container animate-fade-in" style={{ padding: '0.5rem 0', flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             {isSharedView && !isRevealed && (
@@ -227,6 +229,7 @@ const FinalBouquet = ({ bouquetArrangement, scenery, message, recipient, signoff
                     recipient={displayRecipient}
                     sender={displaySender}
                     theme={theme}
+                    flowers={uniqueFlowerIds}
                     isLoading={isLoadingSharedData}
                     onReveal={handleRevealComplete}
                 />
