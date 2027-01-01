@@ -1,8 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Check, Link as LinkIcon, Share2 } from 'lucide-react';
 import '../index.css';
 import ThemeToggle from '../components/ThemeToggle';
+import BouquetRevealOverlay, { REVEAL_MODES, SealedNoteCard } from '../components/BouquetReveal';
+import { trackEvent } from '../utils/analytics';
 
 const sceneries = {
     bg2:  { name: 'Scene 02', bg: '#fcf6f0', bgImage: '/background/Scene 02.jpg' },
@@ -34,6 +36,21 @@ const FinalBouquet = ({ bouquetArrangement, scenery, message, recipient, signoff
     const gistParam = queryParams.get('g');
     const sharedDataParam = queryParams.get('data');
     const isSharedView = !!(gistParam || sharedDataParam);
+
+    const [revealMode] = useState(() => REVEAL_MODES[Math.floor(Math.random() * REVEAL_MODES.length)]);
+    const [isRevealed, setIsRevealed] = useState(!isSharedView);
+    const isLoadingSharedData = !!(gistParam && !loadedData);
+
+    useEffect(() => {
+        if (!isSharedView) {
+            setIsRevealed(true);
+        }
+    }, [isSharedView]);
+
+    const handleRevealComplete = useCallback((mode) => {
+        setIsRevealed(true);
+        trackEvent('reveal-opened', { mode });
+    }, []);
 
     let displayArrangement = loadedData ? loadedData.bouquetArrangement : bouquetArrangement;
     let displayScenery = loadedData ? loadedData.scenery : scenery;
@@ -169,6 +186,7 @@ const FinalBouquet = ({ bouquetArrangement, scenery, message, recipient, signoff
                     text: displayRecipient ? `A bouquet for ${displayRecipient} 💐` : 'A bouquet just for you 💐',
                     url: urlToShare
                 });
+                trackEvent('bouquet-shared', { method: 'web-share' });
                 return;
             } catch (err) {
                 if (err && err.name === 'AbortError') {
@@ -179,6 +197,7 @@ const FinalBouquet = ({ bouquetArrangement, scenery, message, recipient, signoff
 
         const success = await copyToClipboard(urlToShare);
         if (success) {
+            trackEvent('link-copied', { method: 'clipboard' });
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
         } else {
@@ -191,6 +210,7 @@ const FinalBouquet = ({ bouquetArrangement, scenery, message, recipient, signoff
         const urlToShare = preparedUrl || getLongUrl();
         const success = await copyToClipboard(urlToShare);
         if (success) {
+            trackEvent('link-copied', { method: 'direct-copy' });
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
         } else {
@@ -203,7 +223,26 @@ const FinalBouquet = ({ bouquetArrangement, scenery, message, recipient, signoff
 
     return (
         <div className="page-container animate-fade-in" style={{ padding: '0.5rem 0', flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
+            {isSharedView && !isRevealed && revealMode !== 'bouquet-first' && (
+                <BouquetRevealOverlay
+                    mode={revealMode}
+                    recipient={displayRecipient}
+                    sender={displaySender}
+                    theme={theme}
+                    isLoading={isLoadingSharedData}
+                    onReveal={handleRevealComplete}
+                />
+            )}
+
+            <div style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                width: '100%',
+                opacity: (!isSharedView || isRevealed || revealMode === 'bouquet-first') ? 1 : 0,
+                transform: (!isSharedView || isRevealed || revealMode === 'bouquet-first') ? 'scale(1)' : 'scale(0.97)',
+                transition: 'opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)'
+            }}>
                 <div className="delay-1 animate-fade-in" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.8rem', marginBottom: 'clamp(1rem, 2.5vh, 2rem)' }}>
                     <ThemeToggle theme={theme} setTheme={setTheme} />
                     <h2 style={{ margin: 0, fontSize: '1.1rem', fontFamily: 'var(--font-mono)', letterSpacing: '2px', textTransform: 'uppercase' }}>Fresh Blooms Just For You!</h2>
@@ -308,37 +347,55 @@ const FinalBouquet = ({ bouquetArrangement, scenery, message, recipient, signoff
                     </div>
 
                     <div style={{ flex: '1 1 300px', maxWidth: '440px', display: 'flex', flexDirection: 'column', gap: '1.5rem', width: '100%' }}>
-                        <div style={{
-                            backgroundColor: 'white',
-                            borderRadius: 'var(--radius-lg)',
-                            boxShadow: 'var(--shadow-md)',
-                            padding: 'clamp(1.25rem, 4vw, 2.5rem)',
-                            position: 'relative',
-                            minHeight: '280px'
-                        }}>
-                            <div style={{ display: 'flex', alignItems: 'baseline', marginBottom: '1rem', fontFamily: 'var(--font-caveat)', fontSize: '1.8rem', color: 'var(--color-accent)' }}>
-                                <span style={{ marginRight: '0.4rem' }}>Dear</span>
-                                <span>{displayRecipient || <span style={{ opacity: 0.6 }}>Beloved ,</span>}</span>
-                            </div>
-
-                            <div style={{
-                                fontFamily: 'var(--font-caveat)',
-                                fontSize: '1.6rem',
-                                lineHeight: '1.6',
-                                whiteSpace: 'pre-wrap',
-                                color: 'var(--color-text)',
-                                minHeight: '100px'
+                        {isSharedView && !isRevealed && revealMode === 'bouquet-first' ? (
+                            <SealedNoteCard
+                                recipient={displayRecipient}
+                                theme={theme}
+                                isLoading={isLoadingSharedData}
+                                onReveal={handleRevealComplete}
+                            />
+                        ) : (
+                            <div className={isSharedView && isRevealed ? 'reveal-pop' : ''} style={{
+                                backgroundColor: 'white',
+                                borderRadius: 'var(--radius-lg)',
+                                boxShadow: 'var(--shadow-md)',
+                                padding: 'clamp(1.25rem, 4vw, 2.5rem)',
+                                position: 'relative',
+                                minHeight: '280px'
                             }}>
-                                {displayMessage || null}
-                            </div>
+                                <div style={{ display: 'flex', alignItems: 'baseline', marginBottom: '1rem', fontFamily: 'var(--font-caveat)', fontSize: '1.8rem', color: 'var(--color-accent)' }}>
+                                    <span style={{ marginRight: '0.4rem' }}>Dear</span>
+                                    <span>{displayRecipient || <span style={{ opacity: 0.6 }}>Beloved ,</span>}</span>
+                                </div>
 
-                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', marginTop: '1rem', fontFamily: 'var(--font-caveat)', fontSize: '1.8rem', color: 'var(--color-accent)' }}>
-                                <p style={{ margin: 0 }}>{displaySignoff || <span style={{ opacity: 0.6 }}>Always ,</span>}</p>
-                                <p style={{ margin: 0 }}>{displaySender || <span style={{ opacity: 0.6 }}>Secret Admirer</span>}</p>
-                            </div>
-                        </div>
+                                <div style={{
+                                    fontFamily: 'var(--font-caveat)',
+                                    fontSize: '1.6rem',
+                                    lineHeight: '1.6',
+                                    whiteSpace: 'pre-wrap',
+                                    color: 'var(--color-text)',
+                                    minHeight: '100px'
+                                }}>
+                                    {displayMessage || null}
+                                </div>
 
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', width: '100%', alignItems: 'center' }}>
+                                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', marginTop: '1rem', fontFamily: 'var(--font-caveat)', fontSize: '1.8rem', color: 'var(--color-accent)' }}>
+                                    <p style={{ margin: 0 }}>{displaySignoff || <span style={{ opacity: 0.6 }}>Always ,</span>}</p>
+                                    <p style={{ margin: 0 }}>{displaySender || <span style={{ opacity: 0.6 }}>Secret Admirer</span>}</p>
+                                </div>
+                            </div>
+                        )}
+
+                        <div style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '0.4rem',
+                            width: '100%',
+                            alignItems: 'center',
+                            opacity: isRevealed ? 1 : 0,
+                            pointerEvents: isRevealed ? 'auto' : 'none',
+                            transition: 'opacity 0.45s ease'
+                        }}>
                             <div style={{ display: 'flex', gap: '1rem', width: '100%' }}>
                                 {!isSharedView && (
                                     <button
@@ -384,11 +441,22 @@ const FinalBouquet = ({ bouquetArrangement, scenery, message, recipient, signoff
                             )}
                         </div>
 
-                        <div style={{ textAlign: 'center', marginTop: '1rem', color: 'var(--color-text-light)', fontSize: '0.75rem', fontFamily: 'var(--font-ndot)', letterSpacing: '1px' }}>
+                        <div style={{
+                            textAlign: 'center',
+                            marginTop: '1rem',
+                            color: 'var(--color-text-light)',
+                            fontSize: '0.75rem',
+                            fontFamily: 'var(--font-ndot)',
+                            letterSpacing: '1px',
+                            opacity: isRevealed ? 1 : 0,
+                            pointerEvents: isRevealed ? 'auto' : 'none',
+                            transition: 'opacity 0.45s ease'
+                        }}>
                             <p>Made with BloomsForYou,</p>
                             <p>an app by <a href="https://www.instagram.com/cubickevin?igsh=MWc3dHlhc3d0ODMzaA%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-primary)', textDecoration: 'underline' }}>@cubickevin</a></p>
                             <button
                                 onClick={() => {
+                                    trackEvent('make-your-own-clicked');
                                     if (onReset && !sharedDataParam) onReset();
                                     navigate('/');
                                 }}
