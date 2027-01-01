@@ -35,9 +35,14 @@ const FinalBouquet = ({ bouquetArrangement, scenery, message, recipient, signoff
     const queryParams = new URLSearchParams(location.search);
     const gistParam = queryParams.get('g');
     const sharedDataParam = queryParams.get('data');
+    const revealParam = queryParams.get('reveal');
     const isSharedView = !!(gistParam || sharedDataParam);
 
-    const [revealMode] = useState(() => REVEAL_MODES[Math.floor(Math.random() * REVEAL_MODES.length)]);
+    const [revealMode] = useState(() =>
+        REVEAL_MODES.includes(revealParam)
+            ? revealParam
+            : REVEAL_MODES[Math.floor(Math.random() * REVEAL_MODES.length)]
+    );
     const [isRevealed, setIsRevealed] = useState(!isSharedView);
     const isLoadingSharedData = !!(gistParam && !loadedData);
 

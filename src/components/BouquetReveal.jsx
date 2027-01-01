@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 
 export const REVEAL_MODES = ['envelope', 'bouquet-first', 'ribbon', 'bloom'];
 
@@ -26,29 +27,32 @@ const PETAL_VECTORS = [
     { tx: '30px', ty: '125px', scale: 0.85, rot: '-155deg', color: 'var(--color-primary)', delay: '0.04s' }
 ];
 
-export const PetalBurst = () => (
-    <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 1400, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        {PETAL_VECTORS.map((p, i) => (
-            <span
-                key={i}
-                style={{
-                    position: 'absolute',
-                    width: '14px',
-                    height: '20px',
-                    borderRadius: '60% 60% 50% 50%',
-                    backgroundColor: p.color,
-                    opacity: 0,
-                    '--tx': p.tx,
-                    '--ty': p.ty,
-                    '--scale': p.scale,
-                    rotate: p.rot,
-                    animation: `burstPetal 0.95s cubic-bezier(0.16, 1, 0.3, 1) ${p.delay} forwards`,
-                    boxShadow: '0 2px 6px rgba(0,0,0,0.08)'
-                }}
-            />
-        ))}
-    </div>
-);
+export const PetalBurst = () => {
+    const content = (
+        <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 1400, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            {PETAL_VECTORS.map((p, i) => (
+                <span
+                    key={i}
+                    style={{
+                        position: 'absolute',
+                        width: '14px',
+                        height: '20px',
+                        borderRadius: '60% 60% 50% 50%',
+                        backgroundColor: p.color,
+                        opacity: 0,
+                        '--tx': p.tx,
+                        '--ty': p.ty,
+                        '--scale': p.scale,
+                        rotate: p.rot,
+                        animation: `burstPetal 0.95s cubic-bezier(0.16, 1, 0.3, 1) ${p.delay} forwards`,
+                        boxShadow: '0 2px 6px rgba(0,0,0,0.08)'
+                    }}
+                />
+            ))}
+        </div>
+    );
+    return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
+};
 
 export const SealedNoteCard = ({ recipient, theme, isLoading, onReveal }) => {
     const [opening, setOpening] = useState(false);
@@ -177,9 +181,20 @@ const BouquetRevealOverlay = ({ mode, recipient, sender, theme, isLoading, onRev
         setOpening(true);
     };
 
-    return (
+    const handleKeyDown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleTap();
+        }
+    };
+
+    const overlay = (
         <div
+            role="button"
+            tabIndex={0}
+            aria-label="Open bouquet reveal"
             onClick={handleTap}
+            onKeyDown={handleKeyDown}
             style={{
                 position: 'fixed',
                 inset: 0,
@@ -197,7 +212,8 @@ const BouquetRevealOverlay = ({ mode, recipient, sender, theme, isLoading, onRev
                 transition: 'opacity 0.3s ease',
                 userSelect: 'none',
                 WebkitUserSelect: 'none',
-                overflow: 'hidden'
+                overflow: 'hidden',
+                outline: 'none'
             }}
         >
             {opening && <PetalBurst />}
@@ -515,6 +531,8 @@ const BouquetRevealOverlay = ({ mode, recipient, sender, theme, isLoading, onRev
             )}
         </div>
     );
+
+    return typeof document !== 'undefined' ? createPortal(overlay, document.body) : overlay;
 };
 
 export default BouquetRevealOverlay;
