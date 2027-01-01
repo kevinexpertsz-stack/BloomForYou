@@ -25,20 +25,6 @@ const PETAL_VECTORS = [
     { tx: '30px', ty: '125px', scale: 0.85, rot: '-155deg', color: 'var(--color-primary)', delay: '0.04s' }
 ];
 
-const PEEK_CORNERS = [
-    { top: '-42px', left: '-38px', rot: '-22deg', size: 102 },
-    { top: '-40px', right: '-38px', rot: '20deg', size: 98 },
-    { bottom: '-38px', left: '-36px', rot: '-16deg', size: 98 },
-    { bottom: '-42px', right: '-36px', rot: '24deg', size: 102 }
-];
-
-const AMBIENT_BLOOMS = [
-    { top: '7%', left: '6%', rot: '-18deg', size: 90 },
-    { top: '10%', right: '7%', rot: '16deg', size: 86 },
-    { bottom: '9%', left: '8%', rot: '14deg', size: 88 },
-    { bottom: '8%', right: '6%', rot: '-15deg', size: 92 }
-];
-
 export const PetalBurst = () => {
     const content = (
         <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 1400, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -88,10 +74,8 @@ const RibbonBow = () => (
     </div>
 );
 
-const WrapPanel = ({ side, opening, blooms }) => {
+const WrapPanel = ({ side, opening }) => {
     const isLeft = side === 'left';
-    const panelBlooms = isLeft ? [blooms[0], blooms[2]] : [blooms[1], blooms[3]];
-    const panelPos = isLeft ? [AMBIENT_BLOOMS[0], AMBIENT_BLOOMS[2]] : [AMBIENT_BLOOMS[1], AMBIENT_BLOOMS[3]];
 
     return (
         <div style={{
@@ -119,34 +103,6 @@ const WrapPanel = ({ side, opening, blooms }) => {
                 mixBlendMode: 'multiply',
                 pointerEvents: 'none'
             }} />
-
-            {panelBlooms.map((flowerId, idx) => {
-                const pos = panelPos[idx];
-                if (!flowerId) return null;
-                return (
-                    <img
-                        key={`${side}-${idx}`}
-                        src={`/flowers/${flowerId}.png`}
-                        alt=""
-                        draggable={false}
-                        className="reveal-pulse"
-                        style={{
-                            position: 'absolute',
-                            top: pos.top,
-                            bottom: pos.bottom,
-                            left: pos.left,
-                            right: pos.right,
-                            width: `${pos.size}px`,
-                            height: `${pos.size}px`,
-                            objectFit: 'contain',
-                            rotate: pos.rot,
-                            opacity: 0.72,
-                            filter: 'drop-shadow(0 6px 14px rgba(0,0,0,0.12))',
-                            pointerEvents: 'none'
-                        }}
-                    />
-                );
-            })}
 
             <div style={{
                 position: 'absolute',
@@ -176,13 +132,10 @@ const WrapPanel = ({ side, opening, blooms }) => {
     );
 };
 
-const BouquetRevealOverlay = ({ recipient, sender, theme, flowers = [], isLoading, onReveal }) => {
+const BouquetRevealOverlay = ({ recipient, sender, theme, isLoading, onReveal }) => {
     const [opening, setOpening] = useState(false);
     const [fadingOut, setFadingOut] = useState(false);
     const themeIcon = THEME_ICONS[theme] || THEME_ICONS.default;
-
-    const fallbackFlowers = ['1-Rose', '1-Peony', '3-Sunflower', '4-Hydragea'];
-    const peekBlooms = [0, 1, 2, 3].map(i => flowers[i % flowers.length] || fallbackFlowers[i]);
 
     useEffect(() => {
         const prevOverflow = document.body.style.overflow;
@@ -249,8 +202,8 @@ const BouquetRevealOverlay = ({ recipient, sender, theme, flowers = [], isLoadin
         >
             {opening && <PetalBurst />}
 
-            <WrapPanel side="left" opening={opening} blooms={peekBlooms} />
-            <WrapPanel side="right" opening={opening} blooms={peekBlooms} />
+            <WrapPanel side="left" opening={opening} />
+            <WrapPanel side="right" opening={opening} />
 
             <div style={{
                 position: 'relative',
@@ -261,32 +214,6 @@ const BouquetRevealOverlay = ({ recipient, sender, theme, flowers = [], isLoadin
                 opacity: opening ? 0 : 1,
                 transition: 'transform 0.38s ease, opacity 0.32s ease'
             }}>
-                {peekBlooms.map((flowerId, idx) => {
-                    const corner = PEEK_CORNERS[idx];
-                    return (
-                        <img
-                            key={`peek-${idx}`}
-                            src={`/flowers/${flowerId}.png`}
-                            alt=""
-                            draggable={false}
-                            style={{
-                                position: 'absolute',
-                                top: corner.top,
-                                bottom: corner.bottom,
-                                left: corner.left,
-                                right: corner.right,
-                                width: `${corner.size}px`,
-                                height: `${corner.size}px`,
-                                objectFit: 'contain',
-                                rotate: corner.rot,
-                                filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.16))',
-                                pointerEvents: 'none',
-                                zIndex: 1
-                            }}
-                        />
-                    );
-                })}
-
                 <div style={{
                     position: 'relative',
                     zIndex: 2,
