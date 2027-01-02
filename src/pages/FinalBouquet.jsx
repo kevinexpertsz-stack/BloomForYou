@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Check, Link as LinkIcon, Send, Share2 } from 'lucide-react';
+import { ArrowLeft, Check, Flower2, Link as LinkIcon, Share2 } from 'lucide-react';
 import '../index.css';
 import ThemeToggle from '../components/ThemeToggle';
 import BouquetRevealOverlay from '../components/BouquetReveal';
@@ -396,7 +396,7 @@ const FinalBouquet = ({ bouquetArrangement, scenery, message, recipient, signoff
                                         }}
                                         style={{ flex: 1, padding: '0.75rem' }}
                                     >
-                                        <Send size={18} /> Send a Reply Bouquet
+                                        <Flower2 size={18} /> Send Blooms Back
                                     </button>
                                 ) : (
                                     <>
