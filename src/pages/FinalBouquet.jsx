@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Check, Link as LinkIcon, Share2 } from 'lucide-react';
+import { ArrowLeft, Check, Link as LinkIcon, Send, Share2 } from 'lucide-react';
 import '../index.css';
 import ThemeToggle from '../components/ThemeToggle';
 import BouquetRevealOverlay from '../components/BouquetReveal';
@@ -386,28 +386,42 @@ const FinalBouquet = ({ bouquetArrangement, scenery, message, recipient, signoff
                             transition: 'opacity 0.45s ease'
                         }}>
                             <div style={{ display: 'flex', gap: '1rem', width: '100%' }}>
-                                {!isSharedView && (
+                                {isSharedView ? (
                                     <button
-                                        className="btn btn-outline"
-                                        onClick={() => navigate('/message')}
+                                        className="btn btn-primary"
+                                        onClick={() => {
+                                            trackEvent('reply-bouquet-clicked');
+                                            if (onReset) onReset();
+                                            navigate('/');
+                                        }}
                                         style={{ flex: 1, padding: '0.75rem' }}
                                     >
-                                        <ArrowLeft size={18} /> Back
+                                        <Send size={18} /> Send a Reply Bouquet
                                     </button>
+                                ) : (
+                                    <>
+                                        <button
+                                            className="btn btn-outline"
+                                            onClick={() => navigate('/message')}
+                                            style={{ flex: 1, padding: '0.75rem' }}
+                                        >
+                                            <ArrowLeft size={18} /> Back
+                                        </button>
+                                        <button
+                                            className={`btn ${copied ? 'btn-outline' : 'btn-primary'}`}
+                                            onClick={handleShare}
+                                            style={{ flex: 1, padding: '0.75rem', backgroundColor: copied ? '#4caf50' : '', color: copied ? 'white' : '', borderColor: copied ? '#4caf50' : '' }}
+                                        >
+                                            {copied ? (
+                                                <><Check size={18} /> Copied!</>
+                                            ) : canShare ? (
+                                                <><Share2 size={18} /> Share Bouquet</>
+                                            ) : (
+                                                <><LinkIcon size={18} /> Copy Link</>
+                                            )}
+                                        </button>
+                                    </>
                                 )}
-                                <button
-                                    className={`btn ${copied ? 'btn-outline' : 'btn-primary'}`}
-                                    onClick={handleShare}
-                                    style={{ flex: 1, padding: '0.75rem', backgroundColor: copied ? '#4caf50' : '', color: copied ? 'white' : '', borderColor: copied ? '#4caf50' : '' }}
-                                >
-                                    {copied ? (
-                                        <><Check size={18} /> Copied!</>
-                                    ) : canShare ? (
-                                        <><Share2 size={18} /> Share Bouquet</>
-                                    ) : (
-                                        <><LinkIcon size={18} /> Copy Link</>
-                                    )}
-                                </button>
                             </div>
 
                             {canShare && !isSharedView && (
@@ -443,25 +457,6 @@ const FinalBouquet = ({ bouquetArrangement, scenery, message, recipient, signoff
                         }}>
                             <p>Made with BloomsForYou,</p>
                             <p>an app by <a href="https://www.instagram.com/cubickevin?igsh=MWc3dHlhc3d0ODMzaA%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-primary)', textDecoration: 'underline' }}>@cubickevin</a></p>
-                            <button
-                                onClick={() => {
-                                    trackEvent('make-your-own-clicked');
-                                    if (onReset && !sharedDataParam) onReset();
-                                    navigate('/');
-                                }}
-                                style={{
-                                    background: 'none', border: 'none',
-                                    color: 'var(--color-primary)',
-                                    textDecoration: 'underline',
-                                    cursor: 'pointer',
-                                    marginTop: '0.5rem',
-                                    fontWeight: '500',
-                                    fontFamily: 'inherit',
-                                    letterSpacing: 'inherit'
-                                }}
-                            >
-                                MAKE YOUR OWN BOUQUET!
-                            </button>
                         </div>
                     </div>
                 </div>
